@@ -1448,7 +1448,7 @@
   // --- 10. FADE-SECTION OBSERVER (medium-speed fade between page phases) ---
   function initFadeSectionObserver() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelectorAll('.fade-section').forEach(el => el.classList.add('is-visible'));
+      document.querySelectorAll('.fade-section, .callout-fade-slide').forEach(el => el.classList.add('is-visible'));
       return;
     }
 
@@ -1464,7 +1464,7 @@
       { threshold: 0.12 }
     );
 
-    document.querySelectorAll('.fade-section').forEach(el => observer.observe(el));
+    document.querySelectorAll('.fade-section, .callout-fade-slide').forEach(el => observer.observe(el));
   }
 
   // --- 11. AUTOMATED VISITOR INTELLIGENCE & EMAIL NOTIFIER ---
@@ -1605,6 +1605,27 @@
     } catch (err) {
       console.warn('[VisitorNotifier] Notice:', err);
     }
+  }
+
+
+  // --- 12. HONORS & RECOGNITIONS ACCORDION (SHOW 4 + COLLAPSIBLE 5) ---
+  function initHonorsAccordion() {
+    const toggleBtn = document.getElementById('honors-toggle-btn');
+    const collapsible = document.getElementById('honors-collapsible');
+    if (!toggleBtn || !collapsible) return;
+
+    toggleBtn.addEventListener('click', () => {
+      const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      if (isExpanded) {
+        collapsible.hidden = true;
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.querySelector('.honors-toggle-text').textContent = 'View All Honors & Awards (5 more)';
+      } else {
+        collapsible.hidden = false;
+        toggleBtn.setAttribute('aria-expanded', 'true');
+        toggleBtn.querySelector('.honors-toggle-text').textContent = 'Show Fewer Honors';
+      }
+    });
   }
 
   // Run initializers on DOM Ready

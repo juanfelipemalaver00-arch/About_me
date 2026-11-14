@@ -171,7 +171,7 @@
             <a href="https://www.linkedin.com/in/juanfmalaverdataconsultant/" target="_blank" rel="noopener noreferrer" class="btn-pill" id="hero-linkedin" aria-label="LinkedIn Profile">
               <span class="btn-pill-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9h2.79v8.37H6.46v-8.37M7.86 6.75a1.62 1.62 0 1 0 0 3.24 1.62 1.62 0 0 0 0-3.24z"/>
+                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451c.979 0 1.778-.773 1.778-1.729V1.73C24 .774 23.205 0 22.222 0h.003z"/>
                 </svg>
               </span>
               <span class="btn-pill-text">LinkedIn</span>
@@ -1256,8 +1256,8 @@
             </div>
           </article>
         </div>
-        <!-- Projects Callout Note (Prompting GitHub & Contact in English) -->
-        <div class="projects-more-callout fade-section" style="transition-delay:0.2s">
+        <!-- Projects Callout Note (Fade animation with left-to-right scroll) -->
+        <div class="projects-more-callout callout-fade-slide">
           <div class="callout-glass-card">
             <div class="callout-icon-wrap">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--accent-sky);">
@@ -1265,17 +1265,17 @@
               </svg>
             </div>
             <div class="callout-content">
-              <h4 class="callout-heading">Looking for more analytical &amp; machine learning projects?</h4>
+              <h4 class="callout-heading">Want to know other of my projects?</h4>
               <p class="callout-text">
-                To explore additional machine learning solutions, econometric modeling scripts, and production data pipelines, feel free to <a href="#contact" class="callout-link">reach out directly</a> or browse my complete repositories on <a href="https://github.com/juanfelipemalaver00-arch" target="_blank" rel="noopener noreferrer" class="callout-link">GitHub</a>.
+                To explore additional ML solutions, econometric modeling scripts, A/B testing, causal inference and production data pipelines, feel free to <a href="https://juanfelipemalaver00-arch.github.io/About_me/#contact" class="callout-link">reach out directly</a> or browse my complete repositories on <a href="https://github.com/juanfelipemalaver00-arch" target="_blank" rel="noopener noreferrer" class="callout-link">GitHub</a>.
               </p>
             </div>
             <div class="callout-actions">
               <a href="https://github.com/juanfelipemalaver00-arch" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-sm">
-                <span class="btn-pill-text">Explore GitHub Repositories</span>
+                <span class="btn-pill-text">Browse GitHub</span>
               </a>
-              <a href="#contact" class="btn-pill btn-pill-sm btn-pill-primary">
-                <span class="btn-pill-text">Get in Touch</span>
+              <a href="https://juanfelipemalaver00-arch.github.io/About_me/#contact" class="btn-pill btn-pill-sm btn-pill-primary">
+                <span class="btn-pill-text">Reach Out Directly</span>
               </a>
             </div>
           </div>
@@ -1409,7 +1409,9 @@
                 </div>
               </div>
 
-              <!-- Innovation Challenge -->
+              <!-- Collapsible Extra Honors (Items 5 to 9) -->
+              <div class="honors-collapsible-wrapper" id="honors-collapsible" hidden>
+                <!-- Innovation Challenge -->
               <div class="recognition-item">
                 <div class="recognition-rank">Finalist</div>
                 <div class="recognition-content">
@@ -1458,6 +1460,15 @@
                   <p class="recognition-desc">Represented Universidad del Rosario in business advisory cases proposed by The Boston Consulting Group (BCG) and Pavco.</p>
                 </div>
               </div>
+              </div>
+
+              <!-- Accordion Toggle Button -->
+              <button class="honors-toggle-btn" id="honors-toggle-btn" aria-expanded="false" aria-controls="honors-collapsible">
+                <span class="honors-toggle-text">View All Honors &amp; Awards (5 more)</span>
+                <svg class="honors-chevron-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
             </div>
           </div>
         </div>
@@ -1498,19 +1509,19 @@
             </div>
           </article>
 
-          <!-- UniAndes & IASSC -->
+          <!-- IASSC Lean Six Sigma -->
           <article class="cert-card">
             <div class="cert-card-header">
               <div class="cert-logo-frame iassc-frame">
-                <img src="./Logos/IASSC.webp" alt="IASSC &amp; Universidad de los Andes" class="cert-logo-img iassc-logo">
+                <img src="./Logos/IASSC.webp" alt="International Association for Six Sigma Certification (IASSC)" class="cert-logo-img iassc-logo">
               </div>
-              <span class="cert-period">2025</span>
+              <span class="cert-period">2026</span>
             </div>
             <div class="cert-card-body">
               <h3 class="cert-title">Lean Six Sigma Yellow Belt (LSS)</h3>
-              <div class="cert-issuer">Universidad de los Andes · IASSC Accredited</div>
+              <div class="cert-issuer">International Association for Six Sigma Certification (IASSC)</div>
               <p class="cert-desc">
-                Continuous improvement methodology mastering the DMAIC framework, statistical process control, variance reduction, and data pipeline cycle time optimization.
+                Professional credential in the DMAIC problem-solving framework, variance reduction, statistical process control, and data pipeline cycle-time optimization.
               </p>
               <div class="cert-badges-row">
                 <span class="credential-badge">DMAIC Framework</span>
@@ -1543,28 +1554,28 @@
           </article>
         </div>
 
-        <!-- Certifications Callout Note (Fade animation & LinkedIn link in English) -->
-        <div class="certifications-more-callout fade-section" style="transition-delay:0.18s">
+        <!-- Certifications Callout Note (Fade animation with left-to-right scroll) -->
+        <div class="certifications-more-callout callout-fade-slide">
           <div class="callout-glass-card">
             <div class="callout-icon-wrap">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="color: var(--accent-sky);">
-                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9h2.79v8.37H6.46v-8.37M7.86 6.75a1.62 1.62 0 1 0 0 3.24 1.62 1.62 0 0 0 0-3.24z"/>
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451c.979 0 1.778-.773 1.778-1.729V1.73C24 .774 23.205 0 22.222 0h.003z"/>
               </svg>
             </div>
             <div class="callout-content">
-              <h4 class="callout-heading">Explore My Complete Certifications Catalog</h4>
+              <h4 class="callout-heading">Looking for My Additional Certified Credentials?</h4>
               <p class="callout-text">
-                To explore my additional verified certifications across <strong>Applied Machine Learning</strong>, <strong>Econometrics &amp; Causal Inference</strong>, <strong>Agentic AI &amp; Prompt Engineering</strong>, <strong>Lean Six Sigma</strong>, and <strong>Cloud Data Architecture</strong> &mdash; issued by premier institutions including <em>The Wharton School (University of Pennsylvania)</em>, <em>Universidad de los Andes</em>, <em>London School of Economics (LSE)</em>, <em>Universidad del Rosario</em>, and <em>Amazon Web Services (AWS)</em> &mdash; please visit my LinkedIn profile.
+                I hold specialized credentials across <strong>Applied ML &amp; Agentic AI</strong> (SMOTE, Time Series, GenAI, Claude Multi-Agents, MCP), <strong>Tech Stack &amp; Data</strong> (Python, R, SQL, MATLAB, BI, Big Data, Privacy), and <strong>Business Impact</strong> (Strategy, Decision-Making, Storytelling) &mdash; issued by top tech leaders (<em>Anthropic, Pluralsight, DataCamp, Bloomberg</em>) and premier universities (<em>Wharton, MIT Sloan, Stanford GSB, Columbia, UC Berkeley Haas, Yale, IMD, UVA</em>).
               </p>
             </div>
             <div class="callout-actions">
-              <a href="https://www.linkedin.com/in/juanfmalaverdataconsultant/" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-sm btn-pill-primary" aria-label="View Full Certifications on LinkedIn">
+              <a href="https://www.linkedin.com/in/juanfmalaverdataconsultant/" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-sm btn-pill-primary" aria-label="Explore Full Certifications on LinkedIn">
                 <span class="btn-pill-icon">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9h2.79v8.37H6.46v-8.37M7.86 6.75a1.62 1.62 0 1 0 0 3.24 1.62 1.62 0 0 0 0-3.24z"/>
+                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451c.979 0 1.778-.773 1.778-1.729V1.73C24 .774 23.205 0 22.222 0h.003z"/>
                   </svg>
                 </span>
-                <span class="btn-pill-text">View All Certifications on LinkedIn</span>
+                <span class="btn-pill-text">Explore Full Certifications on LinkedIn</span>
               </a>
             </div>
           </div>
@@ -1610,7 +1621,7 @@
           <a href="https://www.linkedin.com/in/juanfmalaverdataconsultant/" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-sm" aria-label="LinkedIn">
             <span class="btn-pill-icon">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9h2.79v8.37H6.46v-8.37M7.86 6.75a1.62 1.62 0 1 0 0 3.24 1.62 1.62 0 0 0 0-3.24z"/>
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451c.979 0 1.778-.773 1.778-1.729V1.73C24 .774 23.205 0 22.222 0h.003z"/>
               </svg>
             </span>
             <span class="btn-pill-text">LinkedIn</span>

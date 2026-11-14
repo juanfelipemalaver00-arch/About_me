@@ -2069,3 +2069,79 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* --- SCROLL-TRIGGERED LEFT-TO-RIGHT FADE SLIDE ANIMATION --- */
+.callout-fade-slide {
+  opacity: 0;
+  transform: translateX(-48px);
+  transition:
+    opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.callout-fade-slide.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* --- HONORS ACCORDION STYLES --- */
+.honors-collapsible-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  margin-top: 1.15rem;
+  animation: fadeInDownHonors 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.honors-collapsible-wrapper[hidden] {
+  display: none !important;
+}
+
+@keyframes fadeInDownHonors {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.honors-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 1.35rem;
+  padding: 0.85rem 1.4rem;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(14, 165, 233, 0.35);
+  border-radius: var(--radius-pill);
+  color: var(--accent-sky-dark);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.honors-toggle-btn:hover {
+  background: var(--accent-sky-light);
+  border-color: var(--accent-sky);
+  color: var(--accent-navy);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.16);
+}
+
+.honors-chevron-icon {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.honors-toggle-btn[aria-expanded="true"] .honors-chevron-icon {
+  transform: rotate(180deg);
+}
