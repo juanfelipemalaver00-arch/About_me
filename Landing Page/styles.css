@@ -2074,10 +2074,10 @@ button {
 /* --- SCROLL-TRIGGERED LEFT-TO-RIGHT FADE SLIDE ANIMATION --- */
 .callout-fade-slide {
   opacity: 0;
-  transform: translateX(-48px);
+  transform: translateX(-56px);
   transition:
-    opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform, opacity;
 }
 
@@ -2097,6 +2097,13 @@ button {
 
 .honors-collapsible-wrapper[hidden] {
   display: none !important;
+}
+
+.honors-collapsible-wrapper:not([hidden]) {
+  display: flex !important;
+  flex-direction: column;
+  gap: 1.15rem;
+  margin-top: 1.15rem;
 }
 
 @keyframes fadeInDownHonors {

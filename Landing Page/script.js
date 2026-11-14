@@ -1448,7 +1448,7 @@
   // --- 10. FADE-SECTION OBSERVER (medium-speed fade between page phases) ---
   function initFadeSectionObserver() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelectorAll('.fade-section, .callout-fade-slide').forEach(el => el.classList.add('is-visible'));
+      document.querySelectorAll('.fade-section').forEach(el => el.classList.add('is-visible'));
       return;
     }
 
@@ -1464,7 +1464,34 @@
       { threshold: 0.12 }
     );
 
-    document.querySelectorAll('.fade-section, .callout-fade-slide').forEach(el => observer.observe(el));
+    document.querySelectorAll('.fade-section').forEach(el => observer.observe(el));
+  }
+
+
+  // --- 10B. CALLOUT SLIDE-IN OBSERVER (Slower transition triggered at screen midpoint) ---
+  function initCalloutScrollObserver() {
+    const callouts = document.querySelectorAll('.callout-fade-slide');
+    if (!callouts.length) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      callouts.forEach(el => el.classList.add('is-visible'));
+      return;
+    }
+
+    // Trigger when element reaches the middle of the screen (around 50% viewport height)
+    const calloutObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            calloutObserver.unobserve(entry.target); // fire once
+          }
+        });
+      },
+      { rootMargin: '0px 0px -46% 0px', threshold: 0.05 }
+    );
+
+    callouts.forEach(el => calloutObserver.observe(el));
   }
 
   // --- 11. AUTOMATED VISITOR INTELLIGENCE & EMAIL NOTIFIER ---
@@ -1608,27 +1635,32 @@
   }
 
 
-  // --- 12. HONORS & RECOGNITIONS ACCORDION (SHOW 4 + COLLAPSIBLE 5) ---
+    // --- 12. HONORS & RECOGNITIONS ACCORDION (SHOW 4 + COLLAPSIBLE 5) ---
   function initHonorsAccordion() {
     const toggleBtn = document.getElementById('honors-toggle-btn');
     const collapsible = document.getElementById('honors-collapsible');
     if (!toggleBtn || !collapsible) return;
 
-    toggleBtn.addEventListener('click', () => {
+    toggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
       const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
       if (isExpanded) {
         collapsible.hidden = true;
+        collapsible.style.display = 'none';
         toggleBtn.setAttribute('aria-expanded', 'false');
-        toggleBtn.querySelector('.honors-toggle-text').textContent = 'View All Honors & Awards (5 more)';
+        const textSpan = toggleBtn.querySelector('.honors-toggle-text');
+        if (textSpan) textSpan.textContent = 'View All Honors & Awards (5 more)';
       } else {
         collapsible.hidden = false;
+        collapsible.style.display = 'flex';
         toggleBtn.setAttribute('aria-expanded', 'true');
-        toggleBtn.querySelector('.honors-toggle-text').textContent = 'Show Fewer Honors';
+        const textSpan = toggleBtn.querySelector('.honors-toggle-text');
+        if (textSpan) textSpan.textContent = 'Show Fewer Honors';
       }
     });
   }
 
-  // Run initializers on DOM Ready
+    // Run initializers on DOM Ready
   document.addEventListener('DOMContentLoaded', () => {
     initPeriodicTable();
     initFloatingSkillsCloud();
@@ -1636,6 +1668,8 @@
     initIntroScroll();
     initExperienceScrollObserver();
     initFadeSectionObserver();
+    initCalloutScrollObserver();
+    initHonorsAccordion();
     initTimeline();
     initCanvas();
     initNavigation();
