@@ -56,16 +56,16 @@
     'lang-2': {
       number: '06',
       symbol: 'En',
-      name: 'English C1 (IELTS 2020)',
+      name: 'English: C1 (IELTS Band 7.5, certified)',
       family: 'Languages',
       catClass: 'cat-lang',
       app: 'Full professional and academic working proficiency for international consulting, quantitative modeling, and institutional governance.',
-      impact: 'Completed dual economics undergraduate training in London at LSE; elected Student Voice Group Champion; IELTS C1 certified.'
+      impact: 'Completed dual economics undergraduate training in London at LSE; elected Student Voice Group Champion; IELTS Band 7.5 certified.'
     },
     'lang-3': {
       number: '07',
       symbol: 'Fr',
-      name: 'French (Basic)',
+      name: 'French: Basic knowledge (A1/A2)',
       family: 'Languages',
       catClass: 'cat-lang',
       app: 'Fundamental working comprehension for international correspondence, multilateral collaboration, and global literacy.',
@@ -74,7 +74,7 @@
     'lang-4': {
       number: '08',
       symbol: 'It',
-      name: 'Italian (Basic)',
+      name: 'Italian: Basic knowledge (A1/A2)',
       family: 'Languages',
       catClass: 'cat-lang',
       app: 'Foundational conversational and technical reading comprehension in European cultural and economic environments.',
@@ -710,7 +710,7 @@
       'Causal Inference',
       'SQL - MySQL',
       'SPSS Statistics',
-      'English C1 (IELTS)',
+      'English C1 (IELTS 7.5)',
       'A/B Testing & RCTs',
       'Advanced Econometrics',
       'AWS Cloud Ecosystem',
@@ -740,7 +740,8 @@
       'Merchant Acquiring',
       'Value Proposition Design',
       'Fintech Strategy',
-      'Product Strategy'
+      'Product Strategy',
+      'Claude Code & MCP'
     ];
 
     // Strictly controlled slots: 7 visible at any one time to prevent visual clutter
@@ -1353,10 +1354,10 @@
       // so the typographic name overlay emerges with pristine legibility
       const floatingSkillsContainer = document.getElementById('intro-floating-skills');
       if (floatingSkillsContainer) {
-        if (progress <= 0.18) {
+        if (progress <= 0.16) {
           floatingSkillsContainer.style.opacity = '1';
-        } else if (progress <= 0.42) {
-          const p = (progress - 0.18) / 0.24;
+        } else if (progress <= 0.40) {
+          const p = (progress - 0.16) / 0.24;
           floatingSkillsContainer.style.opacity = Math.max(1 - p, 0).toFixed(3);
         } else {
           floatingSkillsContainer.style.opacity = '0';
@@ -1368,26 +1369,26 @@
       // Phase 2 (0.20 - 0.60): Silky fade-in and smooth ascent of "Juan Felipe Malaver O." & "Thanks for your interest"
       // Phase 2 Peak (0.60 - 0.76): Crisp full presence
       // Phase 3 (0.76 - 1.00): Elegant fade-out and subtle upward dissolve as main landing content emerges
-      if (progress < 0.20) {
+      if (progress < 0.16) {
         overlayText.style.opacity = '0';
         overlayText.style.transform = 'translateY(28px)';
-      } else if (progress <= 0.60) {
-        const p = (progress - 0.20) / 0.40;
+      } else if (progress <= 0.50) {
+        const p = (progress - 0.16) / 0.34;
         const clampedP = Math.min(Math.max(p, 0), 1);
         overlayText.style.opacity = clampedP.toFixed(3);
         overlayText.style.transform = `translateY(${(28 * (1 - clampedP)).toFixed(1)}px)`;
-      } else if (progress <= 0.76) {
+      } else if (progress <= 0.80) {
         overlayText.style.opacity = '1';
         overlayText.style.transform = 'translateY(0px)';
       } else {
-        const pOut = (progress - 0.76) / 0.24;
+        const pOut = (progress - 0.80) / 0.20;
         overlayText.style.opacity = Math.max(1 - pOut, 0).toFixed(3);
         overlayText.style.transform = `translateY(${(-18 * pOut).toFixed(1)}px)`;
       }
 
       // 4. Stage Viewport Cross-Dissolve & Main Content Fade-in
-      if (progress > 0.70) {
-        const pTransition = (progress - 0.70) / 0.30;
+      if (progress > 0.76) {
+        const pTransition = (progress - 0.76) / 0.24;
         viewport.style.opacity = Math.max(1 - pTransition, 0).toFixed(3);
         if (mainContent) {
           mainContent.style.opacity = Math.min(pTransition * 1.3, 1).toFixed(3);
@@ -1401,7 +1402,7 @@
 
       // 5. Sticky Header visibility with smooth slide
       if (header) {
-        if (progress >= 0.80) {
+        if (progress >= 0.82) {
           header.classList.add('header-visible');
           header.classList.remove('header-intro-hidden');
         } else {
@@ -1466,6 +1467,146 @@
     document.querySelectorAll('.fade-section').forEach(el => observer.observe(el));
   }
 
+  // --- 11. AUTOMATED VISITOR INTELLIGENCE & EMAIL NOTIFIER ---
+  function initVisitorNotifier() {
+    const CONFIG = {
+      recipientEmail: 'juanfelipemalaver00@gmail.com',
+      // Topic hash for secure dispatch
+      ntfyTopic: 'jf_portfolio_visits_' + btoa('juanfelipemalaver00@gmail.com').replace(/=/g, '').slice(0, 16).toLowerCase(),
+      web3formsKey: window.JF_WEB3FORMS_KEY || '',
+      cooldownMinutes: 30,
+      cooldownKey: 'jf_visitor_alert_timestamp',
+      ownerKey: 'jf_is_portfolio_owner'
+    };
+
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+
+      // Check if this is the portfolio owner browsing (?owner, ?me, ?admin, ?dev)
+      const hasOwnerParam = urlParams.has('owner') || urlParams.has('me') || urlParams.has('admin') || urlParams.has('dev');
+      if (hasOwnerParam) {
+        localStorage.setItem(CONFIG.ownerKey, 'true');
+      }
+      if (localStorage.getItem(CONFIG.ownerKey) === 'true' || hasOwnerParam) {
+        console.info('[VisitorNotifier] Owner session detected - alerts suppressed.');
+        return;
+      }
+
+      // Check session cooldown
+      const lastSent = parseInt(localStorage.getItem(CONFIG.cooldownKey) || '0', 10);
+      const now = Date.now();
+      if (now - lastSent < CONFIG.cooldownMinutes * 60 * 1000) {
+        return;
+      }
+
+      // 1. Detect Who via URL Query Parameter
+      const whoTag = urlParams.get('v') || urlParams.get('who') || urlParams.get('from') || urlParams.get('ref') || urlParams.get('recruiter') || urlParams.get('company') || '';
+      const utmSource = urlParams.get('utm_source') || '';
+      const utmCampaign = urlParams.get('utm_campaign') || '';
+
+      // 2. Referrer detection
+      const referrer = document.referrer ? document.referrer : 'Direct / Bookmark / Private';
+
+      // 3. Device, Screen & System diagnostics
+      const userAgent = navigator.userAgent || '';
+      const isMobile = /Mobi|Android|iPhone|iPad/i.test(userAgent);
+      const isTablet = /iPad|Tablet/i.test(userAgent);
+      const deviceType = isTablet ? 'Tablet' : (isMobile ? 'Mobile' : 'Desktop');
+
+      let os = 'Unknown OS';
+      if (/Windows/i.test(userAgent)) os = 'Windows';
+      else if (/Macintosh|Mac OS/i.test(userAgent)) os = 'macOS';
+      else if (/iPhone|iPad/i.test(userAgent)) os = 'iOS';
+      else if (/Android/i.test(userAgent)) os = 'Android';
+      else if (/Linux/i.test(userAgent)) os = 'Linux';
+
+      let browser = 'Unknown Browser';
+      if (/Edg/i.test(userAgent)) browser = 'Microsoft Edge';
+      else if (/Chrome/i.test(userAgent)) browser = 'Google Chrome';
+      else if (/Safari/i.test(userAgent) && !/Chrome/i.test(userAgent)) browser = 'Apple Safari';
+      else if (/Firefox/i.test(userAgent)) browser = 'Mozilla Firefox';
+
+      const screenRes = `${window.screen.width}x${window.screen.height}`;
+      const language = navigator.language || 'Unknown';
+      const visitTimeBogota = new Date().toLocaleString('es-CO', { timeZone: 'America/Bogota' });
+      const visitTimeUTC = new Date().toISOString();
+
+      // 4. Query IP Geolocation & Network Provider (freeipapi with fallback)
+      const geoPromise = fetch('https://freeipapi.com/api/json')
+        .then(res => res.json())
+        .catch(() => {
+          return fetch('https://ipapi.co/json/').then(r => r.json()).catch(() => null);
+        });
+
+      const timeoutPromise = new Promise(resolve => setTimeout(() => resolve(null), 3500));
+
+      Promise.race([geoPromise, timeoutPromise]).then(geo => {
+        const ip = geo?.ipAddress || geo?.ip || 'Undisclosed';
+        const city = geo?.cityName || geo?.city || 'Unknown City';
+        const region = geo?.regionName || geo?.region || '';
+        const country = geo?.countryName || geo?.country_name || 'Unknown Country';
+        const isp = geo?.asnOrganization || geo?.org || geo?.isp || 'Unknown Network';
+
+        const visitorHeadline = whoTag ? `🎯 [${whoTag}]` : (isp !== 'Unknown Network' ? `🏢 [${isp}]` : `🌐 [${city}, ${country}]`);
+
+        const summaryText = [
+          `🔔 NUEVA VISITA EN TU LANDING PAGE`,
+          `----------------------------------------`,
+          `👤 Identificación / Tag: ${whoTag ? whoTag : 'No especificado (visita orgánica)'}`,
+          `📍 Ubicación: ${city}, ${region ? region + ', ' : ''}${country}`,
+          `🏢 Red / Organización (ISP): ${isp}`,
+          `🌐 Dirección IP: ${ip}`,
+          `🔗 Fuente / Referrer: ${referrer}`,
+          utmSource ? `📣 UTM Source / Campaign: ${utmSource} / ${utmCampaign}` : '',
+          `📱 Dispositivo: ${deviceType} · ${browser} sobre ${os}`,
+          `🖥️ Resolución: ${screenRes} | Idioma: ${language}`,
+          `⏰ Hora (Bogotá): ${visitTimeBogota}`,
+          `⏰ Hora (UTC): ${visitTimeUTC}`,
+          `📄 Página visitada: ${window.location.href}`,
+          `----------------------------------------`,
+          `💡 Tip: Para saber con exactitud quién mira tu landing al compartir tu link en LinkedIn o WhatsApp, usa parámetros como:`,
+          `${window.location.origin}${window.location.pathname}?v=NombreDeLaPersona_O_Empresa`
+        ].filter(Boolean).join('\n');
+
+        // Dispatch alert via ntfy.sh with direct email forwarding
+        try {
+          fetch(`https://ntfy.sh/${CONFIG.ntfyTopic}`, {
+            method: 'POST',
+            headers: {
+              'Title': `🔔 Visita en Portfolio: ${visitorHeadline}`,
+              'Email': CONFIG.recipientEmail,
+              'Tags': 'bell,briefcase,mag',
+              'Priority': '3',
+              'Click': window.location.href
+            },
+            body: summaryText
+          }).catch(() => {});
+        } catch (e) {}
+
+        // Optional Web3Forms dispatch
+        if (CONFIG.web3formsKey) {
+          try {
+            fetch('https://api.web3forms.com/submit', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({
+                access_key: CONFIG.web3formsKey,
+                subject: `🔔 Visita Landing Page: ${visitorHeadline}`,
+                from_name: 'Portfolio Visitor Alert',
+                message: summaryText
+              })
+            }).catch(() => {});
+          } catch (e) {}
+        }
+
+        // Set cooldown timestamp
+        localStorage.setItem(CONFIG.cooldownKey, now.toString());
+      });
+    } catch (err) {
+      console.warn('[VisitorNotifier] Notice:', err);
+    }
+  }
+
   // Run initializers on DOM Ready
   document.addEventListener('DOMContentLoaded', () => {
     initPeriodicTable();
@@ -1478,5 +1619,6 @@
     initCanvas();
     initNavigation();
     initToast();
+    initVisitorNotifier();
   });
 })();

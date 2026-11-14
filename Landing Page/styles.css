@@ -300,7 +300,7 @@ button {
 /* --- IMMERSIVE CINEMATIC INTRO STAGE (THREE.JS PHYSICS & FLOATING SKILLS) --- */
 .intro-stage {
   position: relative;
-  height: 160vh;
+  height: 176vh;
   background: #FFFFFF;
   z-index: 40;
 }
