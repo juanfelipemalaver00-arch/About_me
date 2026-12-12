@@ -86,8 +86,10 @@ export async function initVGpuLayers() {
   }
 
   // -----------------------------------------------------------------------
-  // 3. Tabla periódica: UI física (physical-ui) — transparente
+  // 3. Tabla periódica: UI física (physical-ui) — DESACTIVADO
+  //    El fondo de la tabla debe quedarse blanco limpio
   // -----------------------------------------------------------------------
+  /*
   const periodicTable = document.getElementById('periodic-table');
   if (periodicTable) {
     const physicalCanvas = document.createElement('canvas');
@@ -117,6 +119,7 @@ export async function initVGpuLayers() {
       console.error('[vgpu] physical-ui error:', err);
     }
   }
+  */
 
   // -----------------------------------------------------------------------
   // Resize global

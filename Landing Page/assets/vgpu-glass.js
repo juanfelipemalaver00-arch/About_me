@@ -35,9 +35,12 @@ fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
   let rim = smoothstep(0.85, 1.0, d);
   let inner = smoothstep(1.0, 0.5, d);
 
-  // Efecto de vidrio: centro brillante + borde
-  color = mix(color, params.color.rgb, glow * inner);
-  color = mix(color, params.color.rgb, rim * 0.8);
+  // Efecto de vidrio: centro brillante + borde definido + sombra
+  color = mix(color, params.color.rgb, glow * inner * 1.5);
+  color = mix(color, params.color.rgb, rim * 1.2);
+  // Borde oscuro para definir la forma sobre fondo blanco
+  let border = smoothstep(0.95, 1.0, d);
+  color = mix(color, vec3f(0.2, 0.4, 0.8), border * 0.6);
 
   return vec4f(color, 1.0);
 }
@@ -89,7 +92,7 @@ export async function initGlass(container) {
         resolution: output.size,
         time: now,
         center: [cx, cy],
-        color: [0.3, 0.7, 1.0, 0],
+        color: [0.1, 0.4, 0.9, 0],   // azul más fuerte para que se vea sobre blanco
       },
     });
 
