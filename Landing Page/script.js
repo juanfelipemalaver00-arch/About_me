@@ -1667,7 +1667,30 @@
   document.addEventListener('DOMContentLoaded', () => {
     initPeriodicTable();
     initFloatingSkillsCloud();
-    initThreeJsPhysics();
+
+    // Esperar breve a que vgpu establezca window.__vgpuGlassActive antes de iniciar Three.js
+    // Si vgpu no responde en 300ms, iniciar Three.js como fallback
+    let vgpuChecked = false;
+    const checkVgpu = () => {
+      if (window.__vgpuGlassActive !== undefined || vgpuChecked) {
+        if (window.__vgpuGlassActive !== true) {
+          initThreeJsPhysics();
+        }
+        vgpuChecked = true;
+      } else {
+        setTimeout(checkVgpu, 50);
+      }
+    };
+    checkVgpu();
+
+    // Fallback: forzar Three.js después de 300ms si vgpu no definió la bandera
+    setTimeout(() => {
+      if (!vgpuChecked) {
+        initThreeJsPhysics();
+        vgpuChecked = true;
+      }
+    }, 300);
+
     initIntroScroll();
     initExperienceScrollObserver();
     initFadeSectionObserver();

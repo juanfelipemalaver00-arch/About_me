@@ -315,6 +315,11 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
   const march = await createEffect(gpu, MARCH_WGSL, output.format);
   const present = await createEffect(gpu, PRESENT_WGSL, output.format);
 
+  // Target intermedio para la escena (no se puede usar Surface como input de textura)
+  const sceneTarget = target(gpu, { size: output.size, format: 'rgba16float', label: 'chrome-scene' });
+
+  present.set({ params: { time: 0, padding: [0, 0] }, scene_texture: sceneTarget, samp: linear });
+
   // Estado de cámara / movimiento
   let yaw = 0, lean = 0;
   let targetYaw = 0, targetLean = 0;
@@ -357,12 +362,12 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
       rimDir: rimDir,
     });
 
-    present.set({ params: { time: now, padding: [0, 0] }, scene_texture: output, samp: linear });
+    present.set({ params: { time: now, padding: [0, 0] }, scene_texture: sceneTarget, samp: linear });
 
     // Re-renderizar field si la máscara cambió (no es el caso aquí, texto estático)
     frame.pass(field, maskEffect);
     frame.pass(rimDir, rimEffect);
-    frame.pass(output, march);
+    frame.pass(sceneTarget, march);
     frame.pass(output, present);
   });
 
@@ -371,6 +376,7 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
     const h = canvas.clientHeight || window.innerHeight;
     if (w === 0 || h === 0) return;
     output.resize([w, h]);
+    sceneTarget.resize([w, h]);
   };
   window.addEventListener('resize', resize);
 

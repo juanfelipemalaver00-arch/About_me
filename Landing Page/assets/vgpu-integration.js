@@ -23,6 +23,9 @@ export async function initVGpuLayers() {
     return;
   }
 
+  // Bandera inmediata para evitar que Three.js duplique la escultura
+  window.__vgpuGlassActive = true;
+
   // -----------------------------------------------------------------------
   // 1. Intro stage: escultura de vidrio (glass-sculpture)
   // -----------------------------------------------------------------------
@@ -38,6 +41,7 @@ export async function initVGpuLayers() {
       window.__vgpuGlassActive = true;
       console.log('[vgpu] glass-sculpture: activo');
     } else {
+      window.__vgpuGlassActive = false;
       console.log('[vgpu] glass-sculpture: fallback Three.js');
     }
   }
@@ -57,6 +61,7 @@ export async function initVGpuLayers() {
     chromeCanvas.style.display = 'block';
     chromeCanvas.style.zIndex = '-1';
     chromeCanvas.style.pointerEvents = 'none';
+    chromeCanvas.style.touchAction = 'none';
 
     heroName.style.position = 'relative';
     heroName.style.zIndex = '1';
@@ -74,8 +79,10 @@ export async function initVGpuLayers() {
   }
 
   // -----------------------------------------------------------------------
-  // 3. Tabla periódica: UI física (physical-ui)
+  // 3. Tabla periódica: UI física (physical-ui) — DESACTIVADO temporalmente
+  //    (shader storage_buffer_readonly no soportado en runtime vgpu)
   // -----------------------------------------------------------------------
+  /*
   const periodicTable = document.getElementById('periodic-table');
   if (periodicTable) {
     const physicalCanvas = document.createElement('canvas');
@@ -87,6 +94,7 @@ export async function initVGpuLayers() {
     physicalCanvas.style.display = 'block';
     physicalCanvas.style.zIndex = '0';
     physicalCanvas.style.pointerEvents = 'none';
+    physicalCanvas.style.touchAction = 'none';
 
     periodicTable.style.position = 'relative';
     periodicTable.prepend(physicalCanvas);
@@ -101,6 +109,7 @@ export async function initVGpuLayers() {
     if (physical.supported) instances.push(physical);
     console.log('[vgpu] physical-ui:', physical.supported ? 'activo' : 'fallback CSS');
   }
+  */
 
   // -----------------------------------------------------------------------
   // Resize global

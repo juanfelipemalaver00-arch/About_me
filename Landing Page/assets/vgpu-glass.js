@@ -333,6 +333,7 @@ export async function initGlass(container) {
   canvas.style.display = 'block';
   canvas.style.zIndex = '1';
   canvas.style.pointerEvents = 'none';
+  canvas.style.touchAction = 'none';
   container.appendChild(canvas);
 
   const { supported, gpu, output, dispose, ready } = await createVGpuCanvas(canvas, { dpr: [1, 2] });
