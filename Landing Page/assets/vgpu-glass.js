@@ -381,6 +381,7 @@ export async function initGlass(container) {
     targetPitch = 0.2 + (1 - y) * 0.8;
   }, { passive: true });
   container.addEventListener('wheel', (e) => {
+    if (!container.matches(':hover')) return;
     e.preventDefault();
     targetRadius *= Math.exp(e.deltaY * 0.001);
     targetRadius = Math.min(Math.max(targetRadius, 1.6), 6.5);
@@ -471,13 +472,16 @@ export async function initGlass(container) {
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
     if (w === 0 || h === 0) return;
-    output.resize([w, h]);
-    size = [w, h];
-    const b = [Math.max(1, Math.floor(w / 4)), Math.max(1, Math.floor(h / 4))];
-    bloomSize[0] = b[0]; bloomSize[1] = b[1];
-    hdr.resize([w, h]);
-    bloomA.resize(b);
-    bloomB.resize(b);
+    // Solo redimensionar si el tamaño cambió significativamente (evitar flicker en scroll)
+    if (Math.abs(w - size[0]) > 5 || Math.abs(h - size[1]) > 5) {
+      output.resize([w, h]);
+      size = [w, h];
+      const b = [Math.max(1, Math.floor(w / 4)), Math.max(1, Math.floor(h / 4))];
+      bloomSize[0] = b[0]; bloomSize[1] = b[1];
+      hdr.resize([w, h]);
+      bloomA.resize(b);
+      bloomB.resize(b);
+    }
   };
   window.addEventListener('resize', resize);
 
