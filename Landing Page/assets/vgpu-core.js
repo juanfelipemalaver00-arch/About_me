@@ -55,9 +55,21 @@ export async function createVGpuCanvas(canvas, { dpr = [1, 2], onReady } = {}) {
 export async function createEffect(gpu, wgslCode, targetOrFormat, bindings = {}) {
   const shaderSource = prepareShader(wgslCode, 'runtime.wgsl');
   const fx = effect(gpu, shaderSource, { label: 'vgpu-effect' });
+
+  // Normalizar target para compile(): acepta Target, string (formato), o TargetSignature
+  let targetSig;
   if (targetOrFormat) {
-    fx.compile(targetOrFormat);
+    if (typeof targetOrFormat === 'string') {
+      targetSig = { colors: [targetOrFormat] };
+    } else if (typeof targetOrFormat === 'object' && 'format' in targetOrFormat) {
+      // Es un objeto Target de vgpu
+      targetSig = { colors: [targetOrFormat.format] };
+    } else {
+      targetSig = targetOrFormat;
+    }
+    await fx.compile(targetSig);
   }
+
   if (bindings) {
     fx.set(bindings);
   }
