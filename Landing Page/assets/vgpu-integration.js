@@ -1,16 +1,12 @@
 /**
  * vgpu-integration.js — Punto de entrada de las capas WebGPU/vgpu.
- * Tres capas:
- * 1. glass-sculpture  →  intro stage (escultura de vidrio, fondo blanco)
- * 2. chrome-text      →  título Hero "Juan Felipe Malaver O."
- * 3. physical-ui      →  tabla periódica con UI moldeada (transparente)
  *
- * Fallback silencioso: si vgpu falla, Three.js y CSS originales siguen funcionando.
+ * Fondo blanco limpio en el intro stage (sin escultura de vidrio).
+ * Solo se intenta cargar el título Hero en cromo si WebGPU está disponible.
+ * Fallback silencioso: si algo falla, CSS y Three.js originales siguen funcionando.
  */
 
-import { initGlass } from './vgpu-glass.js';
 import { initChrome } from './vgpu-chrome-text.js';
-import { initPhysicalUI } from './vgpu-physical-ui.js';
 import { prefersReducedMotion } from './vgpu-core.js';
 
 let instances = [];
@@ -22,38 +18,12 @@ export async function initVGpuLayers() {
   }
 
   if (!navigator.gpu || !navigator.gpu.requestAdapter) {
-    console.log('[vgpu] WebGPU no disponible: usando Three.js + CSS originales.');
+    console.log('[vgpu] WebGPU no disponible: usando CSS + Three.js originales.');
     return;
   }
 
   // -----------------------------------------------------------------------
-  // 1. Intro stage: escultura de vidrio (glass-sculpture)
-  // -----------------------------------------------------------------------
-  const introContainer = document.getElementById('intro-three-container');
-  if (introContainer) {
-    const threeCanvas = introContainer.querySelector('canvas');
-    if (threeCanvas) threeCanvas.style.display = 'none';
-
-    try {
-      const glass = await initGlass(introContainer);
-      if (glass.supported) {
-        instances.push(glass);
-        window.__vgpuGlassActive = true;
-        console.log('[vgpu] glass-sculpture: activo (fondo blanco, bajo lag)');
-      } else {
-        window.__vgpuGlassActive = false;
-        console.log('[vgpu] glass-sculpture: no soportado, usando Three.js');
-        if (threeCanvas) threeCanvas.style.display = '';
-      }
-    } catch (err) {
-      window.__vgpuGlassActive = false;
-      console.error('[vgpu] glass-sculpture error:', err);
-      if (threeCanvas) threeCanvas.style.display = '';
-    }
-  }
-
-  // -----------------------------------------------------------------------
-  // 2. Hero: título en cromo líquido (chrome-logo)
+  // Hero: título en cromo líquido (sobre fondo blanco)
   // -----------------------------------------------------------------------
   const heroName = document.getElementById('hero-name-id');
   if (heroName) {
@@ -84,42 +54,6 @@ export async function initVGpuLayers() {
       console.error('[vgpu] chrome-text error:', err);
     }
   }
-
-  // -----------------------------------------------------------------------
-  // 3. Tabla periódica: UI física (physical-ui) — DESACTIVADO
-  //    El fondo de la tabla debe quedarse blanco limpio
-  // -----------------------------------------------------------------------
-  /*
-  const periodicTable = document.getElementById('periodic-table');
-  if (periodicTable) {
-    const physicalCanvas = document.createElement('canvas');
-    physicalCanvas.id = 'periodic-physical-canvas';
-    physicalCanvas.style.position = 'absolute';
-    physicalCanvas.style.inset = '0';
-    physicalCanvas.style.width = '100%';
-    physicalCanvas.style.height = '100%';
-    physicalCanvas.style.display = 'block';
-    physicalCanvas.style.zIndex = '0';
-    physicalCanvas.style.pointerEvents = 'none';
-    physicalCanvas.style.touchAction = 'none';
-
-    periodicTable.style.position = 'relative';
-    periodicTable.prepend(physicalCanvas);
-
-    const cells = periodicTable.querySelectorAll('.pt-cell');
-    cells.forEach(c => {
-      c.style.background = 'linear-gradient(155deg, rgba(255,255,255,0.9) 0%, rgba(248,250,252,0.9) 100%)';
-    });
-
-    try {
-      const physical = await initPhysicalUI('#periodic-table', '#periodic-physical-canvas');
-      if (physical.supported) instances.push(physical);
-      console.log('[vgpu] physical-ui:', physical.supported ? 'activo' : 'fallback CSS');
-    } catch (err) {
-      console.error('[vgpu] physical-ui error:', err);
-    }
-  }
-  */
 
   // -----------------------------------------------------------------------
   // Resize global
