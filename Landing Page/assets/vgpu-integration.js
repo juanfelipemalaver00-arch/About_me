@@ -3,9 +3,8 @@
  * Tres capas:
  * 1. glass-sculpture  →  intro stage (escultura de vidrio, fondo blanco)
  * 2. chrome-text      →  título Hero "Juan Felipe Malaver O."
- * 3. physical-ui      →  tabla periódica con UI moldeada
+ * 3. physical-ui      →  tabla periódica con UI moldeada (transparente)
  *
- * Todas se desactivan con prefers-reduced-motion o si WebGPU no está disponible.
  * Fallback silencioso: si vgpu falla, Three.js y CSS originales siguen funcionando.
  */
 
@@ -22,7 +21,6 @@ export async function initVGpuLayers() {
     return;
   }
 
-  // Verificar que WebGPU esté disponible antes de desactivar Three.js
   if (!navigator.gpu || !navigator.gpu.requestAdapter) {
     console.log('[vgpu] WebGPU no disponible: usando Three.js + CSS originales.');
     return;
@@ -56,7 +54,6 @@ export async function initVGpuLayers() {
 
   // -----------------------------------------------------------------------
   // 2. Hero: título en cromo líquido (chrome-logo)
-  //    Solo sobre el nombre inicial, sobre la figura de cristal
   // -----------------------------------------------------------------------
   const heroName = document.getElementById('hero-name-id');
   if (heroName) {
@@ -75,7 +72,6 @@ export async function initVGpuLayers() {
     heroName.style.zIndex = '2';
     heroName.parentElement?.appendChild(chromeCanvas);
 
-    // Título transparente para que se vea el chrome detrás
     heroName.style.webkitTextFillColor = 'transparent';
     heroName.style.backgroundClip = 'text';
     heroName.style.color = '#0F172A';
@@ -90,8 +86,7 @@ export async function initVGpuLayers() {
   }
 
   // -----------------------------------------------------------------------
-  // 3. Tabla periódica: UI física (physical-ui)
-  //    Versión sin storage_buffer_readonly, compatible con vgpu runtime
+  // 3. Tabla periódica: UI física (physical-ui) — transparente
   // -----------------------------------------------------------------------
   const periodicTable = document.getElementById('periodic-table');
   if (periodicTable) {
@@ -109,7 +104,6 @@ export async function initVGpuLayers() {
     periodicTable.style.position = 'relative';
     periodicTable.prepend(physicalCanvas);
 
-    // Hacer las celdas ligeramente transparentes para que se vea la luz debajo
     const cells = periodicTable.querySelectorAll('.pt-cell');
     cells.forEach(c => {
       c.style.background = 'linear-gradient(155deg, rgba(255,255,255,0.9) 0%, rgba(248,250,252,0.9) 100%)';
@@ -135,12 +129,8 @@ export async function initVGpuLayers() {
   return instances;
 }
 
-// Ejecutar automáticamente al importar el módulo
 void initVGpuLayers();
 
-/**
- * Limpieza completa.
- */
 export function disposeVGpuLayers() {
   instances.forEach(inst => inst.dispose?.());
   instances = [];

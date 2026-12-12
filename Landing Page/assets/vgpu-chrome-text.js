@@ -1,15 +1,10 @@
 /**
  * vgpu-chrome-text.js — Título en cromo líquido ultra-simple.
- * Shader mínimo que dibuja la máscara de texto con brillo cromado.
- * Diseñado para compilar sin errores en cualquier navegador con WebGPU.
+ * Sin dFdx/dFdy, shader mínimo.
  */
 
 import { createVGpuCanvas, createEffect, startFrameLoop } from './vgpu-core.js';
 import { sampler, target } from 'https://esm.sh/vgpu';
-
-// ---------------------------------------------------------------------------
-// Utilidad: generar máscara de texto en canvas 2D
-// ---------------------------------------------------------------------------
 
 function renderTextMask(text, fontSizePx = 120, fontFamily = "'Inter', sans-serif") {
   const off = document.createElement('canvas');
@@ -31,10 +26,6 @@ function renderTextMask(text, fontSizePx = 120, fontFamily = "'Inter', sans-seri
   ctx.fillText(text, width / 2, height / 2);
   return off;
 }
-
-// ---------------------------------------------------------------------------
-// WGSL Shaders — Ultra simple
-// ---------------------------------------------------------------------------
 
 const MASK_WGSL = `
 struct Params { invSize: vec2f, };
@@ -59,29 +50,18 @@ struct Params {
 @group(0) @binding(2) var samp: sampler;
 
 @fragment fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
-  let p = uv * 2.0 - 1.0;
-  let aspect = params.size.x / params.size.y;
-  let q = vec2f(p.x * aspect, p.y);
-
-  // Leer la máscara de texto
   let mask = textureSampleLevel(field, samp, uv, 0.0).r;
-
-  // Efecto cromado: brillo en los bordes del texto
-  let dx = dFdx(mask);
-  let dy = dFdy(mask);
-  let edge = length(vec2f(dx, dy));
-  let shine = smoothstep(0.0, 0.1, edge);
-
-  // Color cromado: blanco brillante en bordes, azul cielo en interior
+  
+  // Efecto cromado simple: brillo en bordes
+  let shine = mask * 0.3;
   let chrome = mix(vec3f(0.9, 0.95, 1.0), vec3f(0.2, 0.6, 1.0), mask);
-  chrome += vec3f(1.0) * shine * 0.5;
+  chrome += vec3f(1.0) * shine;
 
   // Reveal animado diagonal
   let revealFront = params.reveal * 1.6 - 0.3;
   let diagonal = (uv.x + uv.y) * 0.5;
   let show = smoothstep(diagonal - 0.2, diagonal + 0.2, revealFront);
 
-  // Fondo transparente
   let alpha = mask * show;
 
   return vec4f(chrome, alpha);
@@ -98,10 +78,6 @@ struct Params { time: f32, padding: vec2f, };
   return vec4f(scene, 1.0);
 }
 `;
-
-// ---------------------------------------------------------------------------
-// Renderer principal
-// ---------------------------------------------------------------------------
 
 export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
   const { supported, gpu, output, dispose, ready } = await createVGpuCanvas(canvas, { dpr: [1, 2] });
@@ -126,7 +102,7 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
     [maskCanvas.width, maskCanvas.height]
   );
 
-  // 2. Campo (usamos la máscara directamente como field)
+  // 2. Field (usamos la máscara directamente)
   const FIELD_SIZE = [maskCanvas.width, maskCanvas.height];
   const field = target(gpu, { size: FIELD_SIZE, format: 'rgba16float', label: 'chrome-field' });
 
@@ -140,7 +116,6 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
   const march = await createEffect(gpu, MARCH_WGSL, sceneTarget);
   const present = await createEffect(gpu, PRESENT_WGSL, output.format);
 
-  // Estado
   const timeStart = performance.now();
   let reveal = 0;
 
