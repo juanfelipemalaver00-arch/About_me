@@ -289,9 +289,9 @@ export async function initPhysicalUI(tableSelector, canvasSelector) {
   const field = target(gpu, { size: FIELD_SIZE, format: 'rgba16float', label: 'physical-field' });
   const lighting = target(gpu, { size: FIELD_SIZE, format: 'rg16float', label: 'physical-lighting' });
 
-  const fieldEffect = createEffect(gpu, FIELD_WGSL, field);
-  const occEffect = createEffect(gpu, OCCLUSION_WGSL, lighting);
-  const shadeEffect = createEffect(gpu, SHADE_WGSL, output.format);
+  const fieldEffect = await createEffect(gpu, FIELD_WGSL, field);
+  const occEffect = await createEffect(gpu, OCCLUSION_WGSL, lighting);
+  const shadeEffect = await createEffect(gpu, SHADE_WGSL, output.format);
 
   // Surface storage buffer (estático en tamaño, se reescribe cada frame con datos nuevos)
   const surfacesBuf = gpu.gpu.createBuffer({

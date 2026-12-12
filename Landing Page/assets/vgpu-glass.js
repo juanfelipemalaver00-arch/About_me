@@ -358,12 +358,12 @@ export async function initGlass(container) {
   const bloomA = target(gpu, { size: bloomSize, format: HDR_FORMAT, label: 'glass-bloom-a' });
   const bloomB = target(gpu, { size: bloomSize, format: HDR_FORMAT, label: 'glass-bloom-b' });
 
-  // Efectos
-  const sculpture = createEffect(gpu, SCULPTURE_WGSL, hdr);
-  const extract = createEffect(gpu, BLOOM_EXTRACT_WGSL, bloomA);
-  const blurH = createEffect(gpu, BLOOM_BLUR_WGSL, bloomB);
-  const blurV = createEffect(gpu, BLOOM_BLUR_WGSL, bloomA);
-  const present = createEffect(gpu, PRESENT_WGSL, output.format);
+  // Efectos (shaders preparados con prepareShader)
+  const sculpture = await createEffect(gpu, SCULPTURE_WGSL, hdr);
+  const extract = await createEffect(gpu, BLOOM_EXTRACT_WGSL, bloomA);
+  const blurH = await createEffect(gpu, BLOOM_BLUR_WGSL, bloomB);
+  const blurV = await createEffect(gpu, BLOOM_BLUR_WGSL, bloomA);
+  const present = await createEffect(gpu, PRESENT_WGSL, output.format);
 
   // Camera state (órbital simple)
   let yaw = 0.9;

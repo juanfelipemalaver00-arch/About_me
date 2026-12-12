@@ -6,6 +6,7 @@
  */
 
 import { init, surface, frameLoop, clock, effect, sampler, storage, target } from 'https://esm.sh/vgpu';
+import { prepareShader } from 'https://esm.sh/@vgpu/wgsl/prepare';
 
 /**
  * Intenta inicializar WebGPU + vgpu en un canvas.
@@ -49,9 +50,11 @@ export async function createVGpuCanvas(canvas, { dpr = [1, 2], onReady } = {}) {
 
 /**
  * Crea un "efecto" (pipeline de render) reutilizable a partir de WGSL.
+ * Prepara el shader con prepareShader() (requerido por vgpu 0.6.0+).
  */
-export function createEffect(gpu, wgslCode, targetOrFormat, bindings = {}) {
-  const fx = effect(gpu, wgslCode, { label: 'vgpu-effect' });
+export async function createEffect(gpu, wgslCode, targetOrFormat, bindings = {}) {
+  const shaderSource = prepareShader(wgslCode, 'runtime.wgsl');
+  const fx = effect(gpu, shaderSource, { label: 'vgpu-effect' });
   if (targetOrFormat) {
     fx.compile(targetOrFormat);
   }

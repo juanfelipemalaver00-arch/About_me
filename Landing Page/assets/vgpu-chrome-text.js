@@ -281,11 +281,11 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
   const rimDir = target(gpu, { size: [FIELD_SIZE, FIELD_SIZE], format: 'rg16float', label: 'chrome-rim' });
 
   // Efecto para aplanar/reescalar máscara a field (paso simple de copia con ajuste)
-  const maskEffect = createEffect(gpu, MASK_WGSL, field);
+  const maskEffect = await createEffect(gpu, MASK_WGSL, field);
   maskEffect.set({ params: { invSize: [1/FIELD_SIZE, 1/FIELD_SIZE] }, maskTex: maskTex, samp: linear });
 
   // Rim direcciones (gradiente simple de la máscara)
-  const rimEffect = createEffect(gpu, `
+  const rimEffect = await createEffect(gpu, `
     @group(0) @binding(0) var src: texture_2d<f32>;
     @fragment fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
       let d = vec2i(textureDimensions(src));
@@ -303,7 +303,7 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
   // HDRI procedimental (gradiente de estudio) en lugar de cargar .rgbe
   const envSize = [512, 256];
   const envTex = target(gpu, { size: envSize, format: 'rgba16float', label: 'chrome-env' });
-  const envEffect = createEffect(gpu, `
+  const envEffect = await createEffect(gpu, `
     @fragment fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
       let y = uv.y;
       let sky = mix(vec3f(0.2, 0.3, 0.5), vec3f(0.9, 0.95, 1.0), y);
@@ -312,8 +312,8 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
     }
   `, envTex);
 
-  const march = createEffect(gpu, MARCH_WGSL, output.format);
-  const present = createEffect(gpu, PRESENT_WGSL, output.format);
+  const march = await createEffect(gpu, MARCH_WGSL, output.format);
+  const present = await createEffect(gpu, PRESENT_WGSL, output.format);
 
   // Estado de cámara / movimiento
   let yaw = 0, lean = 0;
