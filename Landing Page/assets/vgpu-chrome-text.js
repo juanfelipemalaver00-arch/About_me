@@ -1,19 +1,18 @@
 /**
  * vgpu-chrome-text.js — Título "Juan Felipe Malaver O." en cromo líquido.
  * Adaptado de https://vgpu.sh/examples/chrome-logo
+ * Versión ligera: solo sobre el nombre inicial del hero, fondo transparente,
+ * sin bloqueo de scroll de página.
  *
- * Flujo:
- * 1. Dibuja el texto en un canvas 2D offscreen → máscara de cobertura.
- * 2. Sube la máscara a WebGPU y genera campo de distancia (SDF) simplificado.
- * 3. Raymarcha una lámina inflada con reflejo de estudio (HDRI procedimental).
- * 4. El título gira levemente hacia el puntero.
- *
- * Integración: colocar un <canvas id="hero-chrome"> detrás del <h1 class="hero-name">
- * y llamar initChrome(canvas, texto) desde script.js.
+ * Uso: importar e invocar initChrome(canvas, texto) desde vgpu-integration.js
  */
 
 import { createVGpuCanvas, createEffect, startFrameLoop } from './vgpu-core.js';
 import { sampler, target } from 'https://esm.sh/vgpu';
+
+// ---------------------------------------------------------------------------
+// WGSL Shaders — Versión ligera para bajo lag
+// ---------------------------------------------------------------------------
 
 const MASK_WGSL = `
 // Rasteriza el texto: coverage en el canal R.
@@ -46,7 +45,7 @@ struct Params {
 const PI = 3.14159265;
 const TAU = 6.2831853;
 const CAM = 3.0;
-const STEPS = 96;
+const STEPS = 64;
 
 fn rotY(v: vec3f, a: f32) -> vec3f {
   let c = cos(a); let s = sin(a);
@@ -115,7 +114,7 @@ fn env(dir: vec3f, spread: f32) -> vec3f {
 }
 
 fn march(ro: vec3f, rd: vec3f) -> vec4f {
-  var m = vec4f(0.0, 0.0, 1e9, 0.0); // hit, t, closest, tClosest
+  var m = vec4f(0.0, 0.0, 1e9, 0.0);
   let half = bounds();
   let t0 = (-half - ro) / rd;
   let t1 = (half - ro) / rd;
@@ -135,7 +134,7 @@ fn march(ro: vec3f, rd: vec3f) -> vec4f {
   }
   if (m.x > 0.5) {
     var lo = tPrev; var hi = t;
-    for (var j = 0; j < 8; j++) {
+    for (var j = 0; j < 6; j++) {
       let mid = 0.5 * (lo + hi);
       if (scene(ro + rd * mid).x < 0.0) { hi = mid; } else { lo = mid; }
     }
@@ -154,12 +153,14 @@ fn shade(normal: vec3f, view: vec3f, spread: f32, position: vec3f) -> vec3f {
   let lightDir = studioDir(rg);
   let key = pow(max(dot(lightDir, normalize(vec3f(-0.35, 0.65, 0.68))), 0.0), 12.0);
   let softbox = pow(max(dot(lightDir, normalize(vec3f(-0.22, 0.3, 0.93))), 0.0), 12.0);
-  let glint = pow(max(dot(lightDir, normalize(vec3f(-0.22, 0.3, 0.93))), 0.0), 160.0);
   col += (vec3f(0.96, 0.98, 1.0) * key * 1.25
-        + vec3f(0.98, 0.99, 1.0) * (softbox * 0.65 + glint * 1.6)
+        + vec3f(0.98, 0.99, 1.0) * (softbox * 0.65)
         + vec3f(0.32, 0.58, 1.0) * pow(max(dot(lightDir, normalize(vec3f(0.72, 0.25, 0.65))), 0.0), 90.0) * 2.0) * params.liquid;
   return col * mix(1.08, 0.82, smoothstep(0.6, 1.0, abs(dot(n, view))));
 }
+
+fn screenRay(s: vec2f) -> vec3f { return toObject(normalize(vec3f(s, -CAM))); }
+fn over(c: vec4f) -> vec4f { return vec4f(c.rgb + params.backdrop * (1.0 - c.a), 1.0); }
 
 @fragment fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
   var s = vec2f(uv.x - 0.5, 0.5 - uv.y);
@@ -200,9 +201,6 @@ fn shade(normal: vec3f, view: vec3f, spread: f32, position: vec3f) -> vec3f {
   col = col / (1.0 + col * 0.18);
   return over(mix(flat, vec4f(col * m.x, m.x), chrome));
 }
-
-fn screenRay(s: vec2f) -> vec3f { return toObject(normalize(vec3f(s, -CAM))); }
-fn over(c: vec4f) -> vec4f { return vec4f(c.rgb + params.backdrop * (1.0 - c.a), 1.0); }
 `;
 
 const PRESENT_WGSL = `
@@ -210,10 +208,9 @@ struct Params { time: f32, padding: vec2f, };
 @group(0) @binding(0) var<uniform> params: Params;
 @group(0) @binding(1) var scene_texture: texture_2d<f32>;
 @group(0) @binding(2) var samp: sampler;
-fn aces(color: vec3f) -> vec3f { return (color * (2.51 * color + 0.03)) / (color * (2.43 * color + 0.59) + 0.14); }
 @fragment fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
   let scene = textureSampleLevel(scene_texture, samp, uv, 0.0).rgb;
-  return vec4f(aces(scene * 1.05), 1.0);
+  return vec4f(scene, 1.0);
 }
 `;
 
@@ -221,9 +218,8 @@ fn aces(color: vec3f) -> vec3f { return (color * (2.51 * color + 0.03)) / (color
 // Utilidad: generar máscara de texto en canvas 2D y subir como texture
 // ---------------------------------------------------------------------------
 
-function renderTextMask(text, fontSizePx = 120, fontFamily = "'Inter', sans-serif") {
+function renderTextMask(text, fontSizePx = 100, fontFamily = "'Inter', sans-serif") {
   const off = document.createElement('canvas');
-  // Tamaño suficiente para el texto; usamos potencias de 2 cercanas
   const measure = document.createElement('canvas');
   const mctx = measure.getContext('2d');
   mctx.font = `700 ${fontSizePx}px ${fontFamily}`;
@@ -244,7 +240,7 @@ function renderTextMask(text, fontSizePx = 120, fontFamily = "'Inter', sans-seri
 }
 
 // ---------------------------------------------------------------------------
-// Renderer principal
+// Renderer principal — ligero, sin bloqueo de scroll
 // ---------------------------------------------------------------------------
 
 export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
@@ -260,13 +256,13 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
     addressModeU: 'repeat', addressModeV: 'clamp-to-edge',
   });
 
-  // 1. Crear máscara de texto
+  // 1. Máscara de texto
   const maskCanvas = renderTextMask(text);
   const maskTex = gpu.gpu.createTexture({
     label: 'chrome-mask',
     size: [maskCanvas.width, maskCanvas.height],
     format: 'rgba8unorm',
-    usage: 0x02 | 0x04 | 0x10, // COPY_DST | TEXTURE_BINDING | RENDER_ATTACHMENT
+    usage: 0x02 | 0x04 | 0x10,
   });
   gpu.gpu.queue.copyExternalImageToTexture(
     { source: maskCanvas, origin: { x: 0, y: 0 }, flipY: false },
@@ -274,17 +270,14 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
     [maskCanvas.width, maskCanvas.height]
   );
 
-  // 2. Campo de distancia simplificado: usamos la máscara directamente como field
-  //    (r = coverage, g = altura inflada, ba = gradiente simulado)
+  // 2. Campo de distancia
   const FIELD_SIZE = 512;
   const field = target(gpu, { size: [FIELD_SIZE, FIELD_SIZE], format: 'rgba16float', label: 'chrome-field' });
   const rimDir = target(gpu, { size: [FIELD_SIZE, FIELD_SIZE], format: 'rg16float', label: 'chrome-rim' });
 
-  // Efecto para aplanar/reescalar máscara a field (paso simple de copia con ajuste)
   const maskEffect = await createEffect(gpu, MASK_WGSL, field);
   maskEffect.set({ params: { invSize: [1/FIELD_SIZE, 1/FIELD_SIZE] }, maskTex: maskTex, samp: linear });
 
-  // Rim direcciones (gradiente simple de la máscara)
   const rimEffect = await createEffect(gpu, `
     @group(0) @binding(0) var src: texture_2d<f32>;
     @fragment fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
@@ -300,37 +293,35 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
   `, rimDir);
   rimEffect.set({ src: field });
 
-  // HDRI procedimental (gradiente de estudio) en lugar de cargar .rgbe
-  const envSize = [512, 256];
+  // HDRI procedimental suave
+  const envSize = [256, 128];
   const envTex = target(gpu, { size: envSize, format: 'rgba16float', label: 'chrome-env' });
   const envEffect = await createEffect(gpu, `
     @fragment fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
       let y = uv.y;
-      let sky = mix(vec3f(0.2, 0.3, 0.5), vec3f(0.9, 0.95, 1.0), y);
-      let sun = exp(-length(uv - vec2f(0.75, 0.15)) * 8.0) * 3.0;
-      return vec4f(sky + sun, 1.0);
+      let sky = mix(vec3f(0.95, 0.97, 1.0), vec3f(0.8, 0.9, 1.0), y);
+      return vec4f(sky, 1.0);
     }
   `, envTex);
 
-  const march = await createEffect(gpu, MARCH_WGSL, output.format);
-  const present = await createEffect(gpu, PRESENT_WGSL, output.format);
-
-  // Target intermedio para la escena (no se puede usar Surface como input de textura)
+  // Target intermedio para la escena (no usar Surface como input de textura)
   const sceneTarget = target(gpu, { size: output.size, format: 'rgba16float', label: 'chrome-scene' });
 
-  present.set({ params: { time: 0, padding: [0, 0] }, scene_texture: sceneTarget, samp: linear });
+  const march = await createEffect(gpu, MARCH_WGSL, sceneTarget);
+  const present = await createEffect(gpu, PRESENT_WGSL, output.format);
 
-  // Estado de cámara / movimiento
+  // Estado de cámara
   let yaw = 0, lean = 0;
   let targetYaw = 0, targetLean = 0;
   const timeStart = performance.now();
   let reveal = 0;
 
+  // pointermove solo rota suavemente, NO bloquea scroll
   canvas.addEventListener('pointermove', (e) => {
     const rect = canvas.getBoundingClientRect();
     const span = Math.max(1, Math.min(rect.width, rect.height)) * 0.85;
-    targetYaw = Math.tanh((e.clientX - rect.left - rect.width / 2) / span) * 0.11;
-    targetLean = Math.tanh((e.clientY - rect.top - rect.height / 2) / span) * 0.11 * 0.7;
+    targetYaw = Math.tanh((e.clientX - rect.left - rect.width / 2) / span) * 0.08;
+    targetLean = Math.tanh((e.clientY - rect.top - rect.height / 2) / span) * 0.08 * 0.7;
   }, { passive: true });
   canvas.addEventListener('pointerleave', () => { targetYaw = 0; targetLean = 0; });
 
@@ -351,10 +342,9 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
         yaw: yaw, lean: lean,
         depth: 0.005 + 0.09 * reveal,
         thickness: 0.002 + 0.04 * reveal,
-        envAngle: Math.sin(now * 0.18) * 0.18,
-        envTilt: -0.22,
+        envAngle: 0, envTilt: -0.15,
         pointer: [0, 0],
-        exposure: 1.15, dispersion: 0.045, blur: 0.35, contrast: 1.0,
+        exposure: 1.15, dispersion: 0.03, blur: 0.3, contrast: 1.0,
         backdrop: [1, 1, 1],
       },
       field: field, samp: linear,
@@ -364,7 +354,6 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
 
     present.set({ params: { time: now, padding: [0, 0] }, scene_texture: sceneTarget, samp: linear });
 
-    // Re-renderizar field si la máscara cambió (no es el caso aquí, texto estático)
     frame.pass(field, maskEffect);
     frame.pass(rimDir, rimEffect);
     frame.pass(sceneTarget, march);
@@ -388,6 +377,7 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
       try { field.destroy(); } catch (_) {}
       try { rimDir.destroy(); } catch (_) {}
       try { envTex.destroy(); } catch (_) {}
+      try { sceneTarget.destroy(); } catch (_) {}
     },
     resize,
   };
