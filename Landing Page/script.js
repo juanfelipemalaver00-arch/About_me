@@ -833,6 +833,9 @@
 
 // --- 3. 3D INTERACTIVE ANALYTICAL PHYSICS SCULPTURE (THREE.JS) ---
   function initThreeJsPhysics() {
+    // Si vgpu glass está activo, no duplicar la escultura 3D
+    if (window.__vgpuGlassActive) return;
+
     const container = document.getElementById('intro-three-container');
     if (!container || typeof THREE === 'undefined') return;
 
