@@ -13,6 +13,7 @@
  */
 
 import { createVGpuCanvas, createEffect, startFrameLoop } from './vgpu-core.js';
+import { sampler, target } from 'https://esm.sh/vgpu';
 
 const MASK_WGSL = `
 // Rasteriza el texto: coverage en el canal R.

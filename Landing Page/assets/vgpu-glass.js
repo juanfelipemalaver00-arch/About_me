@@ -8,6 +8,7 @@
  */
 
 import { createVGpuCanvas, createEffect, startFrameLoop } from './vgpu-core.js';
+import { sampler, target } from 'https://esm.sh/vgpu';
 
 // ---------------------------------------------------------------------------
 // WGSL Shaders (embebidos como strings para no depender de bundler de .wgsl)

@@ -12,6 +12,7 @@
  */
 
 import { createVGpuCanvas, createEffect, startFrameLoop } from './vgpu-core.js';
+import { sampler, target } from 'https://esm.sh/vgpu';
 
 const FIELD_WGSL = `
 // Altura + material por texel (canvas CSS px). Lee surfaces de un storage buffer.
