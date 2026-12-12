@@ -51,6 +51,7 @@ export async function createVGpuCanvas(canvas, { dpr = [1, 2], onReady } = {}) {
 /**
  * Crea un "efecto" (pipeline de render) reutilizable a partir de WGSL.
  * Prepara el shader con prepareShader() (requerido por vgpu 0.6.0+).
+ * Captura y loguea errores de compilación específicos.
  */
 export async function createEffect(gpu, wgslCode, targetOrFormat, bindings = {}) {
   const shaderSource = prepareShader(wgslCode, 'runtime.wgsl');
@@ -67,7 +68,13 @@ export async function createEffect(gpu, wgslCode, targetOrFormat, bindings = {})
     } else {
       targetSig = targetOrFormat;
     }
-    await fx.compile(targetSig);
+    try {
+      await fx.compile(targetSig);
+    } catch (compileErr) {
+      console.error('[vgpu-core] Shader compilation failed:', compileErr);
+      console.error('[vgpu-core] WGSL source preview:', wgslCode.substring(0, 200) + '...');
+      throw compileErr;
+    }
   }
 
   if (bindings) {
