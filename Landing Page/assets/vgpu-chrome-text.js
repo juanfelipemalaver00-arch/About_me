@@ -1,6 +1,7 @@
 /**
- * vgpu-chrome-text.js — Título en cromo líquido ultra-simple.
- * Sin dFdx/dFdy, shader mínimo.
+ * vgpu-chrome-text.js — Título en cromo líquido, shader ultra-minimalista.
+ * Solo dibuja la máscara de texto con un color cromo sólido.
+ * Sin smoothstep complejo, sin dFdx/dFdy, sin revelación animada compleja.
  */
 
 import { createVGpuCanvas, createEffect, startFrameLoop } from './vgpu-core.js';
@@ -38,10 +39,9 @@ struct Params { invSize: vec2f, };
 }
 `;
 
-const MARCH_WGSL = `
+const DRAW_WGSL = `
 struct Params {
   time: f32,
-  reveal: f32,
   size: vec2f,
   padding: vec2f,
 };
@@ -52,19 +52,10 @@ struct Params {
 @fragment fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
   let mask = textureSampleLevel(field, samp, uv, 0.0).r;
   
-  // Efecto cromado simple: brillo en bordes
-  let shine = mask * 0.3;
-  let chrome = mix(vec3f(0.9, 0.95, 1.0), vec3f(0.2, 0.6, 1.0), mask);
-  chrome += vec3f(1.0) * shine;
-
-  // Reveal animado diagonal
-  let revealFront = params.reveal * 1.6 - 0.3;
-  let diagonal = (uv.x + uv.y) * 0.5;
-  let show = smoothstep(diagonal - 0.2, diagonal + 0.2, revealFront);
-
-  let alpha = mask * show;
-
-  return vec4f(chrome, alpha);
+  // Color cromo simple: azul cielo brillante donde hay texto
+  let chrome = mix(vec3f(1.0, 1.0, 1.0), vec3f(0.2, 0.6, 1.0), mask);
+  
+  return vec4f(chrome, mask);
 }
 `;
 
@@ -113,24 +104,21 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
   let sceneSize = [output.size[0], output.size[1]];
   const sceneTarget = target(gpu, { size: sceneSize, format: 'rgba16float', label: 'chrome-scene' });
 
-  const march = await createEffect(gpu, MARCH_WGSL, sceneTarget);
+  const draw = await createEffect(gpu, DRAW_WGSL, sceneTarget);
   const present = await createEffect(gpu, PRESENT_WGSL, output.format);
 
   const timeStart = performance.now();
-  let reveal = 0;
 
   const { start, stop } = startFrameLoop(gpu, (frame) => {
     const now = (performance.now() - timeStart) / 1000;
-    reveal = Math.min(1, now / 1.4);
 
     const size = output.size;
 
     maskEffect.set({ params: { invSize: [1/FIELD_SIZE[0], 1/FIELD_SIZE[1]] }, maskTex: maskTex, samp: linear });
 
-    march.set({
+    draw.set({
       params: {
         time: now,
-        reveal: reveal,
         size: size,
         padding: [0, 0],
       },
@@ -141,7 +129,7 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
     present.set({ params: { time: now, padding: [0, 0] }, scene_texture: sceneTarget, samp: linear });
 
     frame.pass(field, maskEffect);
-    frame.pass(sceneTarget, march);
+    frame.pass(sceneTarget, draw);
     frame.pass(output, present);
   });
 
