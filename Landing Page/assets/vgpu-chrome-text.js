@@ -298,7 +298,7 @@ export async function initChrome(canvas, text = 'Juan Felipe Malaver O.') {
       return vec4f(select(vec2f(0.0), g / l, l > 1e-6), 0.0, 1.0);
     }
   `, rimDir);
-  rimEffect.set({ src: field, samp: linear });
+  rimEffect.set({ src: field });
 
   // HDRI procedimental (gradiente de estudio) en lugar de cargar .rgbe
   const envSize = [512, 256];

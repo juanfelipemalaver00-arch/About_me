@@ -332,6 +332,7 @@ export async function initGlass(container) {
   canvas.style.height = '100%';
   canvas.style.display = 'block';
   canvas.style.zIndex = '1';
+  canvas.style.pointerEvents = 'none';
   container.appendChild(canvas);
 
   const { supported, gpu, output, dispose, ready } = await createVGpuCanvas(canvas, { dpr: [1, 2] });
@@ -400,13 +401,13 @@ export async function initGlass(container) {
     radius += (targetRadius - radius) * 0.1;
     if (spin) yaw += spin;
 
-    // Light rig (studio)
+    // Light rig (studio) - fondo blanco para la landing
     const keyDir = [Math.sin(yaw + 0.9) * Math.cos(0.5), Math.sin(0.5), Math.cos(yaw + 0.9) * Math.cos(0.5)];
     const rimDir = [Math.sin(yaw + 0.9 + Math.PI * 0.85) * Math.cos(0.35), Math.sin(0.35), Math.cos(yaw + 0.9 + Math.PI * 0.85) * Math.cos(0.35)];
     const keyColor = [1, 0.92, 0.82];
     const rimColor = [0.65, 0.8, 1];
-    const bgTop = [0.95, 0.96, 1];
-    const bgBottom = [0.3, 0.31, 0.34];
+    const bgTop = [1, 1, 1];      // blanco puro
+    const bgBottom = [1, 1, 1];  // blanco puro
 
     // Params escultura
     sculpture.set({
